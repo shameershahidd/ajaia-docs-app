@@ -1,20 +1,14 @@
 import { z } from "zod";
 import { listAccessibleDocuments, type Role } from "@/lib/access";
 import { PayloadTooLargeError } from "@/lib/errors";
+import { titleSchema } from "@/lib/title";
 
 export const MAX_CONTENT_BYTES = 1024 * 1024;
 const MAX_INT = 2_147_483_647;
 
 export const updateDocumentSchema = z
   .object({
-    title: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
-      // Postgres text cannot hold NUL.
-      .refine((title) => !title.includes("\0"), "Title contains an invalid character")
-      .optional(),
+    title: titleSchema.optional(),
     content: z.string().optional(),
     baseVersion: z.number().int().positive().max(MAX_INT),
   })

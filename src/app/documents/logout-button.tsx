@@ -3,7 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function LogoutButton() {
+type Props = {
+  /** Resolving false cancels the logout. */
+  beforeLogout?: () => Promise<boolean>;
+};
+
+export function LogoutButton({ beforeLogout }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -11,6 +16,10 @@ export function LogoutButton() {
   async function logout() {
     setPending(true);
     setFailed(false);
+    if (beforeLogout && !(await beforeLogout())) {
+      setPending(false);
+      return;
+    }
     const response = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
     if (response?.ok) {
       router.replace("/login");
