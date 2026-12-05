@@ -5,3 +5,8 @@
 - I changed/rejected:
 - Bug found and how:
 - How I verified:
+
+## Phase 0: Scaffold
+- Tooling default: create-next-app enabled Cache Components.
+- I changed/rejected: disabled it. Every page is per-user and dynamic (auth cookie + DB), so it adds Suspense/caching friction with no benefit.
+- Linked AGENTS.md from CLAUDE.md so the agent uses version-correct Next.js APIs.
