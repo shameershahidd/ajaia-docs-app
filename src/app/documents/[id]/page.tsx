@@ -14,7 +14,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
   const access = await getDocumentWithRole(id, user.id);
   if (!access) notFound();
 
-  const { title, content, version } = access.doc;
+  const { title, content, version, importedFrom } = access.doc;
   return (
     <Workspace
       key={id}
@@ -23,6 +23,7 @@ export default async function DocumentPage({ params }: PageProps<"/documents/[id
       role={access.role}
       editable={canEdit(access.role)}
       userName={user.name}
+      importedFrom={importedFrom}
     />
   );
 }

@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getDocumentLists, type DocumentListItem } from "@/lib/documents";
 import { relativeTime } from "@/lib/relative-time";
 import { DocumentRow } from "./document-row";
+import { ImportButton } from "./import-button";
 import { NewDocumentButton } from "./new-document-button";
 
 export const metadata: Metadata = { title: "Documents | Ajaia Docs" };
@@ -22,12 +23,7 @@ export default async function DocumentsPage() {
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
         <div className="flex flex-wrap items-start gap-2">
           <NewDocumentButton />
-          {/* The wrapper carries the tooltip: disabled buttons do not get hover events everywhere. */}
-          <span title="Coming soon">
-            <button type="button" disabled className="btn">
-              Import file
-            </button>
-          </span>
+          <ImportButton />
         </div>
         <Section
           title="My documents"

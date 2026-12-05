@@ -6,11 +6,12 @@ import { useAutosave } from "@/hooks/useAutosave";
 import type { Doc, Fields } from "@/lib/save-queue";
 import { ConflictDialog } from "./conflict-dialog";
 import { DocumentEditor } from "./document-editor";
+import { ImportNotice } from "./import-notice";
 import { TopBar } from "./top-bar";
 
-type Props = { id: string; initial: Doc; role: Role; editable: boolean; userName: string };
+type Props = { id: string; initial: Doc; role: Role; editable: boolean; userName: string; importedFrom: string | null };
 
-export function Workspace({ id, initial, role, editable, userName }: Props) {
+export function Workspace({ id, initial, role, editable, userName, importedFrom }: Props) {
   const [title, setTitle] = useState(initial.title);
   // A new revision remounts the editor, which also clears undo history.
   const [body, setBody] = useState({ content: initial.content, revision: 0 });
@@ -46,6 +47,10 @@ export function Workspace({ id, initial, role, editable, userName }: Props) {
         hasUnsaved={() => queue.hasUnsaved()}
         beforeLeave={beforeLeave}
       />
+      {importedFrom && (
+        <p className="px-4 pt-2 text-xs break-all text-muted">Imported from {importedFrom}</p>
+      )}
+      <ImportNotice documentId={id} />
       {!editable && <Banner>You have view-only access to this document.</Banner>}
       {lostAccess && <Banner>Your access to this document changed. Reload to continue.</Banner>}
       {state.status === "expired" && (
