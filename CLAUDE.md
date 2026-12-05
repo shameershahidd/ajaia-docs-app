@@ -21,6 +21,8 @@ Lightweight collaborative document editor (Google Docs inspired) for a 4-6 hour 
 - Follow the conventions of the installed versions of Next.js, Prisma, and Tiptap (check package.json; do not assume older APIs).
 - After each task: run npm run lint, npx tsc --noEmit, and tests if present. Fix failures. Then summarize what changed, decisions made, and assumptions.
 - Never use em dashes in UI copy or docs.
+- Never add Co-Authored-By trailers or any mention of Claude to commit messages.
+- Never name Claude in docs/AI_LOG_RAW.md; use "AI" or "the agent" instead. (The filename CLAUDE.md is fine.)
 
 ## Framework docs
 - Read AGENTS.md for version-specific Next.js guidance before writing Next.js code.
