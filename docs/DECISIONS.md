@@ -1,0 +1,13 @@
+# Decision Record
+
+| # | Decision | Options considered | Chosen | Why |
+|---|---|---|---|---|
+| 1 | Deployment | GitHub Pages, Render, Vercel + Neon | Vercel + Neon | Pages is static only (no API, DB, or cookies). Render's free tier cold-starts in 30s+, a bad first impression for reviewers. Vercel is native to Next.js and Neon connects through the marketplace, both free. |
+| 2 | Auth | NextAuth/OAuth, seeded users + JWT cookie | Seeded users + JWT cookie | The brief allows simulated users. OAuth adds setup and reviewer friction without demonstrating anything about sharing. httpOnly JWT keeps the session out of JS. |
+| 3 | Content storage | Tiptap JSON, sanitized HTML | Sanitized HTML | Imports (docx/md) and exports convert naturally to and from HTML, and server-side sanitizing gives one clear XSS boundary. JSON would be better for realtime collaboration, which is out of scope. |
+| 4 | Concurrency | Realtime CRDT, last-write-wins, version check + 409 | Version check + 409 | Last-write-wins silently loses edits. A CRDT is days of work. Version checks prevent data loss at a fraction of the cost and give users an explicit choice on conflict. |
+| 5 | Local DB port | Stop local PG17, use 5433 | 5433 | Non-destructive to my machine, and avoids the same conflict for reviewers who already run Postgres on 5432. |
+| 6 | Sharing model | Owner-only access, viewer/editor roles | Viewer/editor roles | Minimal extra cost over basic access, and makes the access layer meaningful (view vs edit vs manage). |
+| 7 | Unauthorized access | 403, 404 | 404 | Does not reveal that a document exists. 403 is reserved for users who can see a doc but lack permission for an action. |
+| 8 | Editor page header | Remove logout (agent proposal), keep it | Keep logout | Basic navigation on every page, and essential for switching between demo users. Logout saves first like the Back link. |
+| 9 | Commits | Agent commits, I commit | I commit | Every change passes through my review of the diff before it enters history. |
