@@ -5,13 +5,10 @@ import { useState, type FormEvent } from "react";
 
 const DEMO_PASSWORD = "demo1234";
 const DEMO_ACCOUNTS = [
-  { name: "Alice", email: "alice@ajaia.dev" },
-  { name: "Bob", email: "bob@ajaia.dev" },
-  { name: "Carol", email: "carol@ajaia.dev" },
+  { name: "Alice Chen", email: "alice@ajaia.dev" },
+  { name: "Bob Rivera", email: "bob@ajaia.dev" },
+  { name: "Carol Okafor", email: "carol@ajaia.dev" },
 ];
-
-const inputClass = "rounded-md border border-foreground/20 bg-transparent px-3 py-2";
-const buttonClass = "rounded-md border border-foreground/20 px-3 py-2 disabled:opacity-50";
 
 export function LoginForm() {
   const router = useRouter();
@@ -51,40 +48,48 @@ export function LoginForm() {
   return (
     <>
       <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1 text-sm font-medium">
           Email
-          <input name="email" type="email" autoComplete="email" required disabled={pending} className={inputClass} />
+          <input name="email" type="email" autoComplete="email" required disabled={pending} className="input" />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1 text-sm font-medium">
           Password
-          <input name="password" type="password" autoComplete="current-password" required disabled={pending} className={inputClass} />
+          <input name="password" type="password" autoComplete="current-password" required disabled={pending} className="input" />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
-        <button type="submit" disabled={pending} className="rounded-md bg-foreground px-3 py-2 text-background disabled:opacity-50">
+        <button type="submit" disabled={pending} className="btn btn-primary py-2">
           {pending ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <section className="flex flex-col gap-3 rounded-md border border-foreground/20 p-4">
-        <h2 className="font-medium">Demo accounts</h2>
-        <p className="text-sm">
+      <section className="flex flex-col gap-2 border-t border-line pt-5">
+        <h2 className="text-sm font-semibold">Demo accounts</h2>
+        <p className="text-sm text-muted">
           Password for all accounts: <code className="font-mono">{DEMO_PASSWORD}</code>
         </p>
-        {DEMO_ACCOUNTS.map((account) => (
-          <button
-            key={account.email}
-            type="button"
-            disabled={pending}
-            onClick={() => void signIn(account.email, DEMO_PASSWORD)}
-            className={buttonClass}
-          >
-            {pendingEmail === account.email ? "Signing in..." : `Sign in as ${account.name}`}
-          </button>
-        ))}
+        <ul className="divide-y divide-line">
+          {DEMO_ACCOUNTS.map((account) => (
+            <li key={account.email} className="flex items-center justify-between gap-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{account.name}</p>
+                <p className="truncate text-sm text-muted">{account.email}</p>
+              </div>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void signIn(account.email, DEMO_PASSWORD)}
+                aria-label={`Sign in as ${account.name}`}
+                className="btn shrink-0"
+              >
+                {pendingEmail === account.email ? "Signing in..." : "Sign in"}
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

@@ -1,16 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
+import { UnauthorizedError } from "@/lib/errors";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-export class UnauthorizedError extends Error {
-  readonly status = 401;
-
-  constructor() {
-    super("Unauthorized");
-    this.name = "UnauthorizedError";
-  }
-}
+export { UnauthorizedError };
 
 export async function getCurrentUser() {
   const cookieStore = await cookies();
