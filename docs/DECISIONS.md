@@ -10,7 +10,7 @@
 | 6 | Sharing model | Owner-only access, viewer/editor roles | Viewer/editor roles | Minimal extra cost over basic access, and makes the access layer meaningful (view vs edit vs manage). |
 | 7 | Unauthorized access | 403, 404 | 404 | Does not reveal that a document exists. 403 is reserved for users who can see a doc but lack permission for an action. |
 | 8 | Editor page header | Remove logout (agent proposal), keep it | Keep logout | Basic navigation on every page, and essential for switching between demo users. Logout saves first like the Back link. |
-| 9 | Commits | Agent commits, I commit | I commit | Every change passes through my review of the diff before it enters history. |
+| 9 | Commits | Agent commits, I commit | I commit | I reviewed the changed-file list (git status and git diff --stat) and the agent's phase summary before each commit. |
 | 10 | Conflict resolution UX | Silent overwrite, auto-merge, explicit dialog | Explicit dialog (load latest / keep mine, field-level) | Users decide what happens to their text. Field-level keep avoids a title-only conflict wiping someone else's content. |
 | 11 | Stale content on browser Back | Ignore, disable bfcache, version check on open | Version check on open | Back/forward cache restored old content that could overwrite newer saves. Checking the version on open is cheap and fixes it at the source. |
 | 12 | File import behavior | Attach file to doc, import into existing doc, create new doc from file | Create new doc from .txt/.md/.docx | Most product-relevant flow for an editor and easiest to demo. Unsupported structure (images, tables, h4-h6) is normalized and reported to the user as warnings instead of silently dropped. |
