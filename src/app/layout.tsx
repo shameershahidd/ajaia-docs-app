@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ajaia Docs",
+  title: { default: "Ajaia Docs", template: "%s - Ajaia Docs" },
   description: "Lightweight collaborative document editor",
 };
 

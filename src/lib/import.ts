@@ -2,9 +2,10 @@
 import mammoth from "mammoth";
 import { Marked } from "marked";
 import { normalizeSourceWhitespace } from "@/lib/editor-content";
+import { ValidationError } from "@/lib/errors";
 import { describeChanges, normalizeForEditor } from "@/lib/import-normalize";
 import { invalidDocx, validateUpload } from "@/lib/import-rules";
-import { sanitizeContent } from "@/lib/sanitize";
+import { assertNestingDepth, sanitizeContent } from "@/lib/sanitize";
 import { titleSchema } from "@/lib/title";
 import { assertSafeZip } from "@/lib/zip-limits";
 
@@ -16,6 +17,7 @@ const escapeHtml = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 function finish(rawHtml: string): Conversion {
+  assertNestingDepth(rawHtml);
   const { html, changes } = normalizeForEditor(rawHtml);
   return {
     html: normalizeSourceWhitespace(sanitizeContent(html)).trim(),
@@ -36,7 +38,15 @@ export function convertText(text: string): Conversion {
 }
 
 export function convertMarkdown(markdown: string) {
-  return finish(marked.parse(markdown) as string);
+  let html: string;
+  try {
+    html = marked.parse(markdown) as string;
+  } catch (error) {
+    // marked recurses once per nesting level.
+    if (error instanceof RangeError) throw new ValidationError("Content is nested too deeply");
+    throw error;
+  }
+  return finish(html);
 }
 
 export async function convertDocx(bytes: Uint8Array) {

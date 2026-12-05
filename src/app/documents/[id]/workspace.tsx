@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Role } from "@/lib/access";
 import { useAutosave } from "@/hooks/useAutosave";
 import type { Doc, Fields } from "@/lib/save-queue";
@@ -16,12 +16,21 @@ export function Workspace({ id, initial, role, editable, userName, importedFrom 
   // A new revision remounts the editor, which also clears undo history.
   const [body, setBody] = useState({ content: initial.content, revision: 0 });
 
+  // The newest HTML, for downloads. A ref, so typing does not re-render the page.
+  const html = useRef(initial.content);
+
+  // Follows renames; the server sets the same title on load.
+  useEffect(() => {
+    document.title = `${title} - Ajaia Docs`;
+  }, [title]);
+
   function applyRemote({ title, content }: Fields) {
     if (title !== undefined) setTitle(title);
+    if (content !== undefined) html.current = content;
     if (content !== undefined) setBody((old) => ({ content, revision: old.revision + 1 }));
   }
 
-  const { state, queue } = useAutosave({ id, initial, enabled: editable, onRemote: applyRemote });
+  const { state, queue } = useAutosave({ id, role, initial, enabled: editable, onRemote: applyRemote });
   const lostAccess = state.status === "forbidden";
   const canType = editable && !lostAccess && state.status !== "expired";
 
@@ -33,6 +42,8 @@ export function Workspace({ id, initial, role, editable, userName, importedFrom 
   return (
     <>
       <TopBar
+        documentId={id}
+        getHtml={() => html.current}
         title={title}
         onTitle={(next) => {
           setTitle(next);
@@ -48,7 +59,7 @@ export function Workspace({ id, initial, role, editable, userName, importedFrom 
         beforeLeave={beforeLeave}
       />
       {importedFrom && (
-        <p className="px-4 pt-2 text-xs break-all text-muted">Imported from {importedFrom}</p>
+        <p className="px-4 pt-2 text-xs break-all text-muted print:hidden">Imported from {importedFrom}</p>
       )}
       <ImportNotice documentId={id} />
       {!editable && <Banner>You have view-only access to this document.</Banner>}
@@ -61,7 +72,10 @@ export function Workspace({ id, initial, role, editable, userName, importedFrom 
         content={body.content}
         editable={canType}
         showToolbar={canType}
-        onChange={(content) => queue.edit({ content })}
+        onChange={(content) => {
+          html.current = content;
+          queue.edit({ content });
+        }}
       />
       {state.status === "conflict" && (
         <ConflictDialog onLoadLatest={() => queue.loadLatest()} onKeepMine={() => void queue.keepMine()} />
@@ -72,7 +86,7 @@ export function Workspace({ id, initial, role, editable, userName, importedFrom 
 
 function Banner({ children }: { children: string }) {
   return (
-    <p role="status" className="border-b border-line bg-accent-soft px-4 py-2 text-center text-sm">
+    <p role="status" className="border-b border-line bg-accent-soft px-4 py-2 text-center text-sm print:hidden">
       {children}
     </p>
   );

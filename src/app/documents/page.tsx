@@ -8,7 +8,7 @@ import { DocumentRow } from "./document-row";
 import { ImportButton } from "./import-button";
 import { NewDocumentButton } from "./new-document-button";
 
-export const metadata: Metadata = { title: "Documents | Ajaia Docs" };
+export const metadata: Metadata = { title: "Documents" };
 
 export default async function DocumentsPage() {
   const user = await getCurrentUser();
@@ -21,7 +21,8 @@ export default async function DocumentsPage() {
     <>
       <AppHeader userName={user.name} />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
-        <div className="flex flex-wrap items-start gap-2">
+        <h1 className="sr-only">Documents</h1>
+        <div className="flex flex-wrap items-start gap-3">
           <NewDocumentButton />
           <ImportButton />
         </div>

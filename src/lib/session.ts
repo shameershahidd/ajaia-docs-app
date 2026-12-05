@@ -12,13 +12,17 @@ export const sessionCookieOptions = {
   maxAge: MAX_AGE_SECONDS,
 } as const;
 
-function secretKey() {
+export function sessionSecret() {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) {
-    throw new Error("SESSION_SECRET must be set to at least 32 characters");
+    throw new Error(
+      "SESSION_SECRET must be set to at least 32 characters. Generate one with: openssl rand -base64 32",
+    );
   }
-  return new TextEncoder().encode(secret);
+  return secret;
 }
+
+const secretKey = () => new TextEncoder().encode(sessionSecret());
 
 export function signSession(userId: string) {
   return new SignJWT()

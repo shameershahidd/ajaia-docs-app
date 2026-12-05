@@ -1,12 +1,13 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { jsonError } from "@/lib/api";
+import { jsonError, route } from "@/lib/api";
 import { db } from "@/lib/db";
+import { emailSchema } from "@/lib/email";
 import { SESSION_COOKIE, sessionCookieOptions, signSession } from "@/lib/session";
 
 const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email()),
+  email: emailSchema,
   password: z.string().min(1).max(200),
 });
 
@@ -14,7 +15,7 @@ const loginSchema = z.object({
 // Same cost factor (10) as the seeded hashes.
 const DUMMY_HASH = bcrypt.hashSync("no-such-user", 10);
 
-export async function POST(request: Request) {
+export const POST = route(async (request: Request) => {
   const body: unknown = await request.json().catch(() => null);
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
@@ -31,4 +32,4 @@ export async function POST(request: Request) {
   const response = NextResponse.json({ user: { id: user.id, email: user.email, name: user.name } });
   response.cookies.set(SESSION_COOKIE, await signSession(user.id), sessionCookieOptions);
   return response;
-}
+});

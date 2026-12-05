@@ -2,12 +2,18 @@
   "name": "ajaia-docs",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:all": "npm test && npm run test:integration",
     "db:up": "docker compose up -d",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
@@ -38,6 +44,7 @@
     "react-dom": "19.3.1",
     "sanitize-html": "^2.18.2",
     "server-only": "^0.0.1",
+    "turndown": "^7.2.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -46,6 +53,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
+    "@types/turndown": "^5.0.6",
     "docx": "^9.16.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",

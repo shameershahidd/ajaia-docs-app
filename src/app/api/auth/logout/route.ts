@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { route } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 
@@ -7,15 +8,13 @@ function clearSession(response: NextResponse) {
   return response;
 }
 
-export async function POST() {
-  return clearSession(NextResponse.json({ ok: true }));
-}
+export const POST = route(async () => clearSession(NextResponse.json({ ok: true })));
 
 // Recovery for a validly signed cookie whose user no longer exists, which the
 // proxy cannot detect. A signed-in user is never logged out by this GET.
-export async function GET(request: NextRequest) {
+export const GET = route(async (request: NextRequest) => {
   if (await getCurrentUser()) {
     return NextResponse.redirect(new URL("/documents", request.url));
   }
   return clearSession(NextResponse.redirect(new URL("/login", request.url)));
-}
+});

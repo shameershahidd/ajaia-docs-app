@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Role } from "@/lib/access";
 import { SaveQueue, type Doc, type Fields, type SaveRequest, type SaveState } from "@/lib/save-queue";
 
 const TIMEOUT_MS = 15_000;
@@ -18,12 +19,13 @@ async function patchDocument(id: string, body: SaveRequest) {
 
 type Options = {
   id: string;
+  role: Role;
   initial: Doc;
   enabled: boolean;
   onRemote: (fields: Fields) => void;
 };
 
-export function useAutosave({ id, initial, enabled, onRemote }: Options) {
+export function useAutosave({ id, role, initial, enabled, onRemote }: Options) {
   const [state, setState] = useState<SaveState>({ status: "saved" });
   // Created once: `initial` and `onRemote` are read on first render only.
   const [queue] = useState(
@@ -35,12 +37,16 @@ export function useAutosave({ id, initial, enabled, onRemote }: Options) {
     const controller = new AbortController();
     fetch(`/api/documents/${id}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
-        if (response.ok) queue.adopt((await response.json()) as Doc);
+        const doc = response.ok ? ((await response.json()) as Doc & { role: Role }) : null;
+        // Signed out, revoked, or a different role: let the server render the page again.
+        const changed = response.status === 401 || response.status === 404 || (doc && doc.role !== role);
+        if (changed && !queue.hasUnsaved()) window.location.reload();
+        else if (doc) queue.adopt(doc);
       })
       // Best effort: a stale save is still caught by the version check.
       .catch(() => {});
     return () => controller.abort();
-  }, [id, queue]);
+  }, [id, role, queue]);
 
   useEffect(() => {
     if (!enabled) return;

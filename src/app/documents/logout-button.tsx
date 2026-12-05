@@ -20,7 +20,7 @@ export function LogoutButton({ beforeLogout }: Props) {
       setPending(false);
       return;
     }
-    const response = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    const response = await fetch("/api/auth/logout", { method: "POST", signal: AbortSignal.timeout(20_000) }).catch(() => null);
     if (response?.ok) {
       router.replace("/login");
       router.refresh();

@@ -1,9 +1,11 @@
 /** Browser-side fetch for the JSON API. A status of 0 means the server was unreachable. */
-export async function apiFetch(url: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) {
+export async function apiFetch(url: string, method: "GET" | "POST" | "PATCH" | "DELETE", body?: unknown) {
   const response = await fetch(url, {
     method,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
+    // Without a limit a hung request leaves its button spinning for good.
+    signal: AbortSignal.timeout(20_000),
   }).catch(() => null);
   if (!response) return { ok: false, status: 0, data: null, error: "Could not reach the server." };
 

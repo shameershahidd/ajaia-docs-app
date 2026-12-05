@@ -1,6 +1,7 @@
 "use client";
 
 import { useEditorState, type Editor } from "@tiptap/react";
+import { useRovingFocus } from "@/hooks/useRovingFocus";
 import { Icon, type IconName } from "./toolbar-icons";
 
 const LEVELS = [1, 2, 3] as const;
@@ -23,6 +24,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
   });
 
   const chain = () => editor.chain().focus();
+  const roving = useRovingFocus();
 
   function button(icon: IconName, label: string, shortcut: string, run: () => void, state: { on?: boolean; disabled?: boolean }) {
     return (
@@ -35,7 +37,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
         // Keeps the editor selection while clicking.
         onMouseDown={(event) => event.preventDefault()}
         onClick={run}
-        className="rounded p-1.5 hover:bg-app disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent-hover"
+        className="rounded p-1.5 focus-visible:-outline-offset-2 hover:bg-surface disabled:opacity-40 aria-pressed:bg-[#d3e3fd] aria-pressed:text-accent-hover"
       >
         <Icon name={icon} />
       </button>
@@ -45,11 +47,14 @@ export function Toolbar({ editor }: { editor: Editor }) {
   const divider = <span aria-hidden className="mx-1 h-5 w-px bg-line" />;
 
   return (
-    <div
-      role="toolbar"
-      aria-label="Formatting"
-      className="sticky top-0 z-10 flex flex-wrap items-center justify-center gap-0.5 border-b border-line bg-surface px-3 py-1"
-    >
+    // Pill aligned with the page. Scrolls sideways when it does not fit.
+    <div className="sticky top-0 z-10 bg-app px-3 pt-2 print:hidden">
+      <div
+        {...roving}
+        role="toolbar"
+        aria-label="Formatting"
+        className="mx-auto flex w-full max-w-[816px] items-center gap-0.5 overflow-x-auto rounded-full bg-accent-soft px-4 py-1 *:shrink-0"
+      >
       {button("undo", "Undo", "Cmd/Ctrl+Z", () => chain().undo().run(), { disabled: !active.canUndo })}
       {button("redo", "Redo", "Cmd/Ctrl+Shift+Z", () => chain().redo().run(), { disabled: !active.canRedo })}
       {divider}
@@ -81,6 +86,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
       {button("orderedList", "Numbered list", "Cmd/Ctrl+Shift+7", () => chain().toggleOrderedList().run(), { on: active.orderedList })}
       {divider}
       {button("blockquote", "Blockquote", "Cmd/Ctrl+Shift+B", () => chain().toggleBlockquote().run(), { on: active.blockquote })}
+      </div>
     </div>
   );
 }

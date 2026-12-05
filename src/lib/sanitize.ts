@@ -1,4 +1,20 @@
+import { Parser } from "htmlparser2";
 import sanitizeHtml from "sanitize-html";
+import { ValidationError } from "@/lib/errors";
+
+const MAX_DEPTH = 200;
+
+/** Parsing cost grows with the square of nesting depth, so stop early on absurd input. */
+export function assertNestingDepth(html: string) {
+  let depth = 0;
+  const parser = new Parser({
+    onopentag: () => {
+      if (++depth > MAX_DEPTH) throw new ValidationError("Content is nested too deeply");
+    },
+    onclosetag: () => void depth--,
+  });
+  parser.end(html);
+}
 
 const options: sanitizeHtml.IOptions = {
   allowedTags: [
@@ -26,5 +42,6 @@ const options: sanitizeHtml.IOptions = {
 };
 
 export function sanitizeContent(html: string) {
+  assertNestingDepth(html);
   return sanitizeHtml(html.replaceAll("\0", ""), options);
 }

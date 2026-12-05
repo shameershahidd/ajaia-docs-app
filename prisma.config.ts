@@ -11,7 +11,8 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
+    // Migrations need a direct connection; a pooled one cannot hold their locks.
     // Not env(): `prisma generate` (postinstall) must work without a database URL.
-    url: process.env.DATABASE_URL ?? "",
+    url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || "",
   },
 });

@@ -22,7 +22,9 @@ export function DocumentEditor({ content, editable, showToolbar, onChange }: Pro
     parseOptions,
     editable,
     immediatelyRender: false,
-    editorProps: { attributes: { "aria-label": "Document body" } },
+    editorProps: {
+      attributes: { role: "textbox", "aria-multiline": "true", "aria-label": "Document body" },
+    },
     onUpdate: ({ editor, transaction }) => {
       if (transaction.docChanged) onChange(editor.getHTML());
     },
@@ -36,7 +38,7 @@ export function DocumentEditor({ content, editable, showToolbar, onChange }: Pro
   return (
     <>
       {editor && showToolbar && <Toolbar editor={editor} />}
-      <main className="flex flex-1 justify-center px-3 py-6">
+      <main className="flex flex-1 justify-center px-3 py-6 print:block print:p-0">
         <div className="paper">
           <EditorContent editor={editor} />
         </div>

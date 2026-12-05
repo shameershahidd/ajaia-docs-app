@@ -24,6 +24,7 @@ export function LoginForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
+        signal: AbortSignal.timeout(20_000),
       });
       if (response.ok) {
         // Stay in the pending state until the navigation replaces this page.

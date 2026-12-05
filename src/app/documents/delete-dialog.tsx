@@ -31,12 +31,13 @@ export function DeleteDialog({ id, title, onClose }: Props) {
     <dialog
       ref={dialog}
       onClose={onClose}
+      aria-labelledby={`delete-${id}`}
       onCancel={(event) => {
         if (pending) event.preventDefault();
       }}
       className="card m-auto w-full max-w-sm p-6 text-ink backdrop:bg-black/40"
     >
-      <h3 className="font-semibold">Delete document?</h3>
+      <h3 id={`delete-${id}`} className="font-semibold">Delete document?</h3>
       <p className="mt-2 text-sm break-words text-muted">
         &quot;{title}&quot; will be permanently deleted for everyone it is shared with.
       </p>
@@ -46,7 +47,7 @@ export function DeleteDialog({ id, title, onClose }: Props) {
         </p>
       )}
       <div className="mt-4 flex justify-end gap-2">
-        <button type="button" onClick={onClose} disabled={pending} className="btn">
+        <button type="button" onClick={() => dialog.current?.close()} disabled={pending} className="btn">
           Cancel
         </button>
         <button type="button" onClick={() => void confirm()} disabled={pending} className="btn btn-danger">

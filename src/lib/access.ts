@@ -20,6 +20,8 @@ const ownerSelect = { select: { name: true, email: true } } as const;
 
 /** Returns null both when the document is missing and when the user has no access. */
 export async function getDocumentWithRole(docId: string, userId: string) {
+  // Postgres rejects NUL, and no id contains it.
+  if (docId.includes("\0")) return null;
   const found = await db.document.findUnique({
     where: { id: docId },
     include: { owner: ownerSelect, shares: { where: { userId }, select: { userId: true, role: true } } },

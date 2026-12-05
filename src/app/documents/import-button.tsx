@@ -2,7 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { IMPORT_EXTENSIONS, SUPPORTED_TEXT, validateUpload, warningsKey } from "@/lib/import-rules";
+import {
+  IMPORT_EXTENSIONS,
+  MAX_IMPORT_BYTES,
+  SUPPORTED_TEXT,
+  validateUpload,
+  warningsKey,
+} from "@/lib/import-rules";
 
 export function ImportButton() {
   const router = useRouter();
@@ -18,10 +24,16 @@ export function ImportButton() {
     setPending(true);
     setError(null);
     try {
+      // Checked before reading a huge file into memory.
+      if (file.size > MAX_IMPORT_BYTES) throw new Error("File is larger than 2 MB.");
       validateUpload(file.name, new Uint8Array(await file.arrayBuffer()));
       const body = new FormData();
       body.set("file", file);
-      const response = await fetch("/api/documents/import", { method: "POST", body }).catch(() => {
+      const response = await fetch("/api/documents/import", {
+        method: "POST",
+        body,
+        signal: AbortSignal.timeout(60_000),
+      }).catch(() => {
         throw new Error("Could not reach the server.");
       });
       // A full load is intended: the target is a route handler, not a page.

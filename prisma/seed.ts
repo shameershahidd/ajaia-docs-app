@@ -6,7 +6,7 @@ import { PrismaClient, ShareRole } from "../src/generated/prisma/client";
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL }),
 });
 
 const DEMO_PASSWORD = "demo1234";
