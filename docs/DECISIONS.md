@@ -13,3 +13,5 @@
 | 9 | Commits | Agent commits, I commit | I commit | Every change passes through my review of the diff before it enters history. |
 | 10 | Conflict resolution UX | Silent overwrite, auto-merge, explicit dialog | Explicit dialog (load latest / keep mine, field-level) | Users decide what happens to their text. Field-level keep avoids a title-only conflict wiping someone else's content. |
 | 11 | Stale content on browser Back | Ignore, disable bfcache, version check on open | Version check on open | Back/forward cache restored old content that could overwrite newer saves. Checking the version on open is cheap and fixes it at the source. |
+| 10 | Conflict resolution UX | Silent overwrite, auto-merge, explicit dialog | Explicit dialog (load latest / keep mine, field-level) | Users decide what happens to their text. Field-level keep avoids a title-only conflict wiping someone else's content. |
+| 11 | Stale content on browser Back | Ignore, disable bfcache, version check on open | Version check on open | Back/forward cache restored old content that could overwrite newer saves. Checking the version on open is cheap and fixes it at the source. |
